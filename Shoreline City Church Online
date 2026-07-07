@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shoreline City Church — Online Campus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#141414;
+    --black:#0A0A0A;
+    --cream:#FFFFFF;
+    --cream-dim:#F0F0F0;
+    --line:#E3E3E3;
+    --white:#FFFFFF;
+    --map-active:#2B6E76;
+    --map-hover:#C79A45;
+    --map-selected:#1A3A52;
+    --map-selected-border:#C79A45;
+    --gray-state:#D7DEE0;
+    --gray-state-line:#B9C4C7;
+    --radius:14px;
+    --shadow: 0 8px 24px rgba(0,0,0,0.10);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    min-height:100vh;
+  }
+  a{color:inherit;}
+  button{font-family:inherit;}
+
+  /* ---------- Top nav ---------- */
+  .topnav{
+    position:sticky; top:0; z-index:40;
+    background:var(--black);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:0 14px;
+  }
+  .nav-spacer{width:96px; flex-shrink:0;}
+  @media (max-width:760px){ .nav-spacer{display:none;} }
+  .nav-btns{
+    display:flex;
+    gap:2px;
+    flex:1;
+    justify-content:center;
+    overflow-x:auto;
+  }
+  .nav-auth{
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    position:relative;
+  }
+  .auth-btn{
+    background:none;
+    border:1px solid rgba(255,255,255,.35);
+    color:var(--white);
+    font-size:11.5px;
+    font-weight:600;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:8px 14px;
+    border-radius:20px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .auth-btn:hover{border-color:rgba(255,255,255,.8);}
+  .user-menu-wrap{position:relative;}
+  .user-chip{
+    display:flex; align-items:center; gap:8px;
+    background:none; border:1px solid rgba(255,255,255,.35);
+    color:var(--white); padding:6px 12px 6px 6px; border-radius:20px;
+    cursor:pointer; font-size:12.5px; font-weight:600;
+  }
+  .user-chip .mini-avatar{
+    width:24px;height:24px;border-radius:50%;
+    background:var(--white); color:var(--black);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif; font-size:11px; overflow:hidden;
+  }
+  .user-chip .mini-avatar img{width:100%;height:100%;object-fit:cover;}
+  .user-dropdown{
+    position:absolute; top:calc(100% + 8px); right:0;
+    background:var(--white); color:var(--black);
+    border:1px solid var(--line); border-radius:10px;
+    box-shadow:var(--shadow);
+    min-width:180px; overflow:hidden;
+    display:none; z-index:60;
+  }
+  .user-dropdown.show{display:block;}
+  .user-dropdown button{
+    display:block; width:100%; text-align:left;
+    background:none; border:none; padding:12px 16px;
+    font-size:13px; font-weight:600; color:var(--black);
+    cursor:pointer; border-bottom:1px solid var(--line);
+  }
+  .user-dropdown button:last-child{border-bottom:none; color:#B33A3A;}
+  .user-dropdown button:hover{background:var(--cream-dim);}
+
+  /* ---------- Generic form modal (login / profile / host / messages) ---------- */
+  .form-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.55);
+    display:flex; align-items:center; justify-content:center;
+    z-index:110; opacity:0; pointer-events:none; transition:opacity .18s ease;
+    padding:20px;
+  }
+  .form-overlay.show{opacity:1; pointer-events:auto;}
+  .form-box{
+    background:var(--white); border-radius:16px; padding:28px 26px;
+    max-width:420px; width:100%; max-height:86vh; overflow-y:auto;
+    box-shadow:0 20px 50px rgba(0,0,0,0.30);
+  }
+  .form-box h2{
+    font-family:'Fraunces',serif; font-weight:500; font-size:21px;
+    color:var(--black); margin:0 0 6px;
+  }
+  .form-box .form-note{
+    font-size:12px; color:rgba(0,0,0,.55); line-height:1.5; margin:0 0 18px;
+  }
+  .form-box label{
+    display:block; font-size:11.5px; font-weight:700; letter-spacing:.04em;
+    text-transform:uppercase; color:rgba(0,0,0,.55); margin:14px 0 5px;
+  }
+  .form-box input, .form-box textarea{
+    width:100%; border:1px solid var(--line); border-radius:8px;
+    padding:10px 12px; font-size:13.5px; font-family:'Inter',sans-serif;
+    color:var(--black); background:var(--white);
+  }
+  .form-box textarea{resize:vertical; min-height:70px;}
+  .form-actions{
+    display:flex; gap:10px; margin-top:22px;
+  }
+  .btn-primary, .btn-secondary{
+    flex:1; padding:11px 16px; border-radius:20px; font-size:13px;
+    font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+    cursor:pointer; border:1.5px solid var(--black);
+  }
+  .btn-primary{background:var(--black); color:var(--white);}
+  .btn-secondary{background:var(--white); color:var(--black);}
+  .form-close{
+    position:absolute; top:14px; right:16px; background:none; border:none;
+    font-size:20px; color:rgba(0,0,0,.4); cursor:pointer;
+  }
+  .msg-list{margin:16px 0; display:flex; flex-direction:column; gap:10px; max-height:220px; overflow-y:auto;}
+  .msg-item{border:1px solid var(--line); border-radius:10px; padding:10px 12px;}
+  .msg-item .msg-name{font-size:12.5px; font-weight:700; color:var(--black);}
+  .msg-item .msg-time{font-size:10.5px; color:rgba(0,0,0,.4); margin-left:6px; font-weight:400;}
+  .msg-item .msg-body{font-size:13px; color:rgba(0,0,0,.75); margin-top:3px;}
+  .host-list{margin-top:18px;}
+  .host-list h4{font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:rgba(0,0,0,.5); margin:0 0 8px;}
+  .nav-btn{
+    background:none;
+    border:none;
+    color:rgba(255,255,255,.55);
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    padding:16px 18px;
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    white-space:nowrap;
+    transition:color .15s ease, border-color .15s ease;
+  }
+  .nav-btn:hover{color:rgba(255,255,255,.85);}
+  .nav-btn.active{color:var(--white); border-bottom-color:var(--map-hover);}
+
+  .tab-page{display:none;}
+  .tab-page.active{display:block;}
+
+  /* ---------- Header (Home) ---------- */
+  .header{
+    padding:56px 32px 10px;
+    max-width:1240px;
+    margin:0 auto;
+    text-align:center;
+  }
+  .title{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(34px,5.4vw,60px);
+    color:var(--black);
+    margin:0;
+    letter-spacing:-0.01em;
+    line-height:1.05;
+  }
+  .campus-label{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:clamp(15px,1.8vw,20px);
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--black);
+    margin:8px 0 14px;
+  }
+  .tagline{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(14px,1.6vw,17px);
+    color:rgba(0,0,0,.6);
+    margin:0;
+    letter-spacing:.01em;
+  }
+
+  /* ---------- Home buttons ---------- */
+  .home-actions{
+    max-width:820px;
+    margin:40px auto 60px;
+    padding:0 24px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+  }
+  @media (max-width:640px){ .home-actions{grid-template-columns:1fr;} }
+  .action-btn{
+    display:block;
+    text-decoration:none;
+    background:var(--black);
+    color:var(--white);
+    text-align:center;
+    padding:26px 18px;
+    border-radius:10px;
+    font-weight:600;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    font-size:14px;
+    transition:transform .12s ease, background .12s ease;
+    border:1px solid var(--black);
+  }
+  .action-btn:hover{ transform:translateY(-2px); }
+  .action-btn.outline{
+    background:var(--white);
+    color:var(--black);
+  }
+  .action-btn .sub{
+    display:block;
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-weight:400;
+    text-transform:none;
+    letter-spacing:0;
+    font-size:12px;
+    margin-top:6px;
+    opacity:.7;
+  }
+
+  .home-note{
+    max-width:640px;
+    margin:0 auto 70px;
+    padding:0 24px;
+    text-align:center;
+    font-size:13.5px;
+    color:rgba(0,0,0,.55);
+    line-height:1.6;
+  }
+
+  /* ---------- Section shell (Map / Coming Up / Live / Resources) ---------- */
+  .page-header{
+    max-width:1240px;
+    margin:0 auto;
+    padding:40px 24px 4px;
+  }
+  .page-header h1{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:clamp(24px,3vw,34px);
+    color:var(--black);
+    margin:0 0 6px;
+  }
+  .page-header p{
+    color:rgba(0,0,0,.55);
+    font-size:14px;
+    margin:0;
+    max-width:560px;
+  }
+
+  .banner{
+    max-width:1240px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+  .banner-inner{
+    background:var(--cream-dim);
+    color:rgba(0,0,0,.65);
+    font-size:12.5px;
+    padding:9px 16px;
+    border-radius:10px;
+    text-align:center;
+    margin:18px 0;
+  }
+
+  /* ---------- Map layout ---------- */
+  .layout{
+    max-width:1240px;
+    margin:10px auto 60px;
+    padding:0 24px;
+    display:grid;
+    grid-template-columns:1.35fr 1fr;
+    gap:28px;
+    align-items:start;
+  }
+  @media (max-width:880px){
+    .layout{grid-template-columns:1fr;}
+  }
+
+  .map-card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px 20px 12px;
+    position:relative;
+  }
+  .map-card-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+    padding:0 4px;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .map-card-head h2{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:18px;
+    color:var(--black);
+    margin:0;
+  }
+  .map-controls{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  #country-select{
+    font-family:'Inter',sans-serif;
+    font-size:12.5px;
+    font-weight:600;
+    padding:8px 10px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--cream);
+    color:var(--black);
+    cursor:pointer;
+  }
+  .back-btn{
+    display:none;
+    background:none;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 12px;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--black);
+    cursor:pointer;
+  }
+  .back-btn.show{display:inline-block;}
+  .back-btn:hover{border-color:var(--black);}
+
+  .legend{
+    display:flex;
+    gap:14px;
+    font-size:12px;
+    color:rgba(0,0,0,.55);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:10px;height:10px;border-radius:3px;display:inline-block;}
+  .swatch.on{background:var(--map-active);}
+  .swatch.off{background:var(--gray-state);}
+
+  #map-wrap{width:100%;position:relative;overflow:hidden;}
+  #map-wrap svg{width:100%;height:auto;display:block;}
+  #zoom-g{transition:transform .5s cubic-bezier(.2,.8,.2,1);}
+  .region{
+    fill:var(--gray-state);
+    stroke:var(--gray-state-line);
+    stroke-width:1;
+    cursor:pointer;
+    transition:fill .15s ease, stroke .15s ease;
+  }
+  .region:hover{
+    fill:var(--map-hover);
+  }
+  .region.has-people{
+    fill:var(--map-active);
+    cursor:pointer;
+  }
+  .region.has-people:hover{
+    fill:var(--map-hover);
+  }
+  .region.selected{
+    fill:var(--map-selected);
+    stroke:var(--map-selected-border);
+    stroke-width:1.4;
+  }
+
+  .tooltip{
+    position:fixed;
+    pointer-events:none;
+    background:var(--black);
+    color:var(--cream);
+    font-size:12px;
+    font-weight:600;
+    padding:6px 10px;
+    border-radius:8px;
+    transform:translate(-50%,-130%);
+    opacity:0;
+    transition:opacity .1s ease;
+    z-index:50;
+    white-space:nowrap;
+  }
+  .tooltip.show{opacity:1;}
+
+  .map-hint{
+    text-align:center;
+    font-size:12px;
+    color:rgba(0,0,0,.45);
+    padding:10px 0 4px;
+  }
+
+  /* ---------- Panel ---------- */
+  .panel{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    min-height:420px;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .panel-empty{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:50px 30px;
+    color:rgba(0,0,0,.45);
+  }
+  .panel-empty .icon{
+    width:44px;height:44px;
+    margin-bottom:14px;
+    color:var(--black);
+  }
+  .panel-empty h3{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    color:var(--black);
+    margin:0 0 6px;
+    font-size:18px;
+  }
+  .panel-empty p{margin:0;font-size:13.5px;line-height:1.5;max-width:280px;}
+
+  .panel-header{
+    background:var(--black);
+    color:var(--cream);
+    padding:22px 26px 18px;
+  }
+  .panel-header .state-name{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:24px;
+    margin:0 0 4px;
+  }
+  .panel-header .state-sub{
+    font-size:12.5px;
+    color:rgba(255,255,255,.62);
+    letter-spacing:.02em;
+  }
+
+  .tabs{
+    display:flex;
+    border-bottom:1px solid var(--line);
+    background:var(--cream-dim);
+  }
+  .tab-btn{
+    flex:1;
+    padding:13px 10px;
+    background:none;
+    border:none;
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    color:rgba(0,0,0,.45);
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:color .15s ease, border-color .15s ease;
+  }
+  .tab-btn.active{
+    color:var(--black);
+    border-bottom-color:var(--black);
+  }
+
+  .tab-content{
+    padding:20px 22px 26px;
+    overflow-y:auto;
+    max-height:520px;
+  }
+
+  .member-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  @media (max-width:520px){ .member-grid{grid-template-columns:1fr;} }
+
+  .member-card{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    cursor:pointer;
+    background:var(--white);
+    transition:border-color .15s ease, transform .1s ease;
+    text-align:left;
+  }
+  .member-card:hover{
+    border-color:var(--black);
+    transform:translateY(-1px);
+  }
+  .avatar{
+    width:42px;height:42px;
+    border-radius:50%;
+    flex-shrink:0;
+    background:var(--black);
+    color:var(--cream);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;
+    font-size:15px;
+    overflow:hidden;
+    border:2px solid var(--cream-dim);
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;}
+  .member-name{font-size:13.5px;font-weight:600;color:var(--black);line-height:1.3;}
+  .member-role{font-size:11.5px;color:rgba(0,0,0,.45);margin-top:1px;}
+
+  .empty-note{
+    font-size:13px;
+    color:rgba(0,0,0,.45);
+    padding:20px 4px;
+    text-align:center;
+  }
+
+  .event-card{
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 14px;
+    margin-bottom:10px;
+    background:var(--white);
+  }
+  .event-card:last-child{margin-bottom:0;}
+  .event-date{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--black);
+    margin-bottom:4px;
+  }
+  .event-title{
+    font-family:'Fraunces',serif;
+    font-size:16px;
+    font-weight:500;
+    color:var(--black);
+    margin:0 0 4px;
+  }
+  .event-loc{
+    font-size:12px;
+    color:rgba(0,0,0,.45);
+    margin-bottom:6px;
+  }
+  .event-desc{
+    font-size:13px;
+    color:rgba(0,0,0,.62);
+    line-height:1.5;
+    margin:0 0 12px;
+  }
+  .join-btn{
+    border:1.5px solid var(--black);
+    background:var(--white);
+    color:var(--black);
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    padding:8px 16px;
+    border-radius:20px;
+    cursor:pointer;
+    transition:background .12s ease, color .12s ease;
+  }
+  .join-btn:hover{background:var(--black); color:var(--white);}
+  .join-btn.joined{background:var(--black); color:var(--white);}
+
+  /* ---------- Member lightbox ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.55);
+    display:flex; align-items:center; justify-content:center;
+    z-index:100;
+    opacity:0; pointer-events:none;
+    transition:opacity .18s ease;
+    padding:20px;
+  }
+  .overlay.show{opacity:1; pointer-events:auto;}
+  .lightbox{
+    background:var(--white);
+    border-radius:18px;
+    padding:30px 30px 26px;
+    max-width:320px;
+    width:100%;
+    text-align:center;
+    transform:translateY(8px);
+    transition:transform .18s ease;
+    box-shadow:0 20px 50px rgba(0,0,0,0.30);
+  }
+  .overlay.show .lightbox{transform:translateY(0);}
+  .lightbox .avatar-lg{
+    width:110px;height:110px;
+    border-radius:50%;
+    margin:0 auto 16px;
+    background:var(--black);
+    color:var(--cream);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;
+    font-size:38px;
+    overflow:hidden;
+    border:3px solid var(--cream-dim);
+  }
+  .lightbox .avatar-lg img{width:100%;height:100%;object-fit:cover;}
+  .lightbox .lb-name{
+    font-family:'Fraunces',serif;
+    font-size:22px;
+    font-weight:500;
+    color:var(--black);
+    margin:0 0 4px;
+  }
+  .lightbox .lb-role{
+    font-size:13px;
+    color:rgba(0,0,0,.6);
+    font-weight:600;
+    margin-bottom:4px;
+  }
+  .lightbox .lb-state{
+    font-size:12.5px;
+    color:rgba(0,0,0,.45);
+    margin-bottom:18px;
+  }
+  .lightbox .lb-close{
+    border:1px solid var(--line);
+    background:var(--cream);
+    color:var(--black);
+    font-size:13px;
+    font-weight:600;
+    padding:9px 20px;
+    border-radius:20px;
+    cursor:pointer;
+  }
+  .lightbox .lb-close:hover{border-color:var(--black);}
+
+  /* ---------- Coming Up tab ---------- */
+  .cu-wrap{max-width:1240px;margin:0 auto 60px;padding:0 24px;}
+  .cu-group{margin-bottom:34px;}
+  .cu-group h3{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:19px;
+    color:var(--black);
+    border-bottom:1px solid var(--line);
+    padding-bottom:8px;
+    margin:0 0 14px;
+  }
+  .cu-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+    gap:14px;
+  }
+
+  /* ---------- Live Church tab ---------- */
+  .live-wrap{max-width:760px;margin:20px auto 70px;padding:0 24px;text-align:center;}
+  .live-card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:50px 30px;
+  }
+  .live-card h2{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:26px;
+    color:var(--black);
+    margin:0 0 10px;
+  }
+  .live-card p{
+    color:rgba(0,0,0,.6);
+    font-size:14px;
+    line-height:1.6;
+    max-width:440px;
+    margin:0 auto 26px;
+  }
+  .live-times{
+    display:flex;
+    justify-content:center;
+    gap:24px;
+    flex-wrap:wrap;
+    margin-bottom:28px;
+    font-size:13px;
+    color:rgba(0,0,0,.55);
+  }
+  .live-times strong{display:block;color:var(--black);font-family:'Fraunces',serif;font-size:15px;}
+
+  .sermon-card{
+    display:block;
+    text-decoration:none;
+  }
+  .sermon-thumb{
+    position:relative;
+    padding-top:56.25%;
+    border-radius:10px;
+    overflow:hidden;
+    background:#000;
+  }
+  .sermon-thumb img{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    transition:transform .15s ease;
+  }
+  .sermon-card:hover .sermon-thumb img{ transform:scale(1.04); }
+  .sermon-play{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sermon-play svg{
+    width:46px; height:46px;
+    filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));
+  }
+  .sermon-title{
+    font-size:12.5px; font-weight:600; margin:8px 0 0; color:var(--black);
+  }
+
+  /* ---------- Resources tab ---------- */
+  .res-wrap{
+    max-width:1240px;margin:20px auto 70px;padding:0 24px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:16px;
+  }
+  .res-card{
+    display:block;
+    text-decoration:none;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:12px;
+    box-shadow:var(--shadow);
+    padding:22px 20px;
+    transition:transform .12s ease;
+  }
+  .res-card:hover{transform:translateY(-2px);}
+  .res-card h4{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:16px;
+    color:var(--black);
+    margin:0 0 6px;
+  }
+  .res-card p{
+    font-size:12.5px;
+    color:rgba(0,0,0,.5);
+    margin:0;
+    line-height:1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <div class="nav-spacer"></div>
+  <div class="nav-btns">
+    <button class="nav-btn active" data-tab="home">Home</button>
+    <button class="nav-btn" data-tab="map">Map</button>
+    <button class="nav-btn" data-tab="comingup">Coming Up</button>
+    <button class="nav-btn" data-tab="live">Live Church</button>
+    <button class="nav-btn" data-tab="resources">Resources</button>
+  </div>
+  <div class="nav-auth" id="nav-auth">
+    <button class="auth-btn" id="login-btn">Log In</button>
+  </div>
+</div>
+
+<!-- ================= HOME ================= -->
+<section class="tab-page active" id="tab-home">
+  <div class="header">
+    <h1 class="title">Shoreline City Church</h1>
+    <div class="campus-label">Online Campus</div>
+    <p class="tagline">Loved. Valued. Believed In.</p>
+  </div>
+  <div class="home-actions">
+    <a class="action-btn" href="https://www.shorelinecity.church/whoweare" target="_blank" rel="noopener">About Us<span class="sub">Who we are</span></a>
+    <a class="action-btn outline" href="https://www.shorelinecity.church/join" target="_blank" rel="noopener">Next Steps<span class="sub">Get plugged in</span></a>
+    <a class="action-btn" href="https://www.shorelinecity.church/give" target="_blank" rel="noopener">Give<span class="sub">Support the mission</span></a>
+  </div>
+  <p class="home-note">These buttons link to shorelinecity.church — swap in your own URLs any time by editing the <strong>href</strong> values near the top of the HTML.</p>
+</section>
+
+<!-- ================= MAP ================= -->
+<section class="tab-page" id="tab-map">
+  <div class="page-header">
+    <h1>Find Your People</h1>
+    <p>Explore the Americas, or jump straight to a country from the dropdown.</p>
+  </div>
+  <div class="banner">
+    <div class="banner-inner">Loaded with sample placeholder people &amp; events — edit the <strong>COUNTRY_DATA</strong> object near the top of the script to add your real Online Campus list. Right now only the United States drills down to individual states; other countries open to a country-level view.</div>
+  </div>
+
+  <div class="layout">
+    <div class="map-card">
+      <div class="map-card-head">
+        <h2 id="map-title">North &amp; South America</h2>
+        <div class="map-controls">
+          <select id="country-select">
+            <option value="">Jump to a country…</option>
+          </select>
+          <button class="back-btn" id="back-btn">← Back to full map</button>
+        </div>
+      </div>
+      <div class="map-card-head" style="margin-top:-4px;">
+        <span></span>
+        <div class="legend">
+          <span><i class="swatch on"></i>Members here</span>
+          <span><i class="swatch off"></i>None yet</span>
+        </div>
+      </div>
+      <div id="map-wrap">
+        <svg id="americas-map" viewBox="0 0 640 760"></svg>
+      </div>
+      <div class="map-hint" id="map-hint">Tap a highlighted country to see who's there — the U.S. opens into individual states</div>
+    </div>
+
+    <div class="panel" id="panel">
+      <div class="panel-empty" id="panel-empty">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 12 2a7 7 0 0 1 7 7.5C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg>
+        <h3>Select a country</h3>
+        <p>Tap any highlighted country (or use the dropdown) to meet the Online Campus members there and see upcoming events near you.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMING UP ================= -->
+<section class="tab-page" id="tab-comingup">
+  <div class="page-header">
+    <h1>Coming Up</h1>
+    <p>Every upcoming Online Campus event, gathered from across the map.</p>
+  </div>
+  <div class="cu-wrap" id="cu-wrap"></div>
+</section>
+
+<!-- ================= LIVE CHURCH ================= -->
+<section class="tab-page" id="tab-live">
+  <div class="page-header">
+    <h1>Live Church</h1>
+    <p>If we're live right now, tap "Watch Live." Otherwise, enjoy our latest message below.</p>
+  </div>
+  <div class="live-wrap" style="max-width:900px;">
+    <div class="live-card" style="padding:30px 24px;">
+      <div style="position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#000;">
+        <iframe src="https://www.youtube.com/embed/6cq_pOp9WsQ" title="Shoreline City Church — Latest Message" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="live-times" style="margin-top:22px;">
+        <div><strong>9:30 AM &amp; 11:30 AM CST</strong>Sunday, Online Campus</div>
+      </div>
+      <div style="text-align:center;margin-top:18px;">
+        <a class="action-btn" style="display:inline-block;width:auto;padding:14px 30px;" href="https://www.youtube.com/@shorelinecitychurch/streams" target="_blank" rel="noopener">Watch Live</a>
+      </div>
+      <p class="form-note" style="text-align:center;">We can't detect live status automatically from a static page, so the player defaults to our latest message — tap "Watch Live" during service times to jump to the live stream on YouTube.</p>
+    </div>
+
+    <div class="live-card" style="margin-top:24px; padding:26px 24px;">
+      <h2 style="font-size:20px;">Past Sermons</h2>
+      <p style="margin-bottom:18px;">Catch up on any message you missed.</p>
+      <div id="past-sermons-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;"></div>
+      <p class="form-note" style="margin-top:16px;">Swap these any time by editing the <strong>PAST_SERMONS</strong> list near the top of the script — just add a video ID and title.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RESOURCES ================= -->
+<section class="tab-page" id="tab-resources">
+  <div class="page-header">
+    <h1>Resources</h1>
+    <p>A few places to go next.</p>
+  </div>
+  <div class="res-wrap">
+    <a class="res-card" href="https://www.shorelinecity.church/groups" target="_blank" rel="noopener"><h4>Connect Groups</h4><p>Find a group and grow relationally.</p></a>
+    <a class="res-card" href="https://www.shorelinecity.church/join" target="_blank" rel="noopener"><h4>Join</h4><p>Make Shoreline City your home.</p></a>
+    <a class="res-card" href="https://www.youtube.com/shorelinecitychurch" target="_blank" rel="noopener"><h4>Messages</h4><p>Catch up on past teaching.</p></a>
+    <a class="res-card" href="https://www.shorelinecity.church/next-gen" target="_blank" rel="noopener"><h4>Next Gen</h4><p>Kids &amp; students ministry.</p></a>
+    <a class="res-card" href="https://www.shorelinecity.church/give" target="_blank" rel="noopener"><h4>Give</h4><p>Support what God is doing here.</p></a>
+    <a class="res-card" href="https://www.shorelinecity.church/whoweare" target="_blank" rel="noopener"><h4>Who We Are</h4><p>Our story, pastors, and beliefs.</p></a>
+  </div>
+</section>
+
+<div class="overlay" id="overlay">
+  <div class="lightbox">
+    <div class="avatar-lg" id="lb-avatar"></div>
+    <p class="lb-name" id="lb-name"></p>
+    <div class="lb-role" id="lb-role"></div>
+    <div class="lb-state" id="lb-state"></div>
+    <button class="lb-close" id="lb-close">Close</button>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<!-- Login -->
+<div class="form-overlay" id="login-overlay">
+  <div class="form-box" style="position:relative;">
+    <button class="form-close" data-close="login-overlay">×</button>
+    <h2>Log In</h2>
+    <p class="form-note">This is a demo login for previewing the app — it just remembers your name in this session so the interface below feels real. It is not a secure account system yet.</p>
+    <label>First name</label><input type="text" id="login-first">
+    <label>Last name</label><input type="text" id="login-last">
+    <label>Email</label><input type="email" id="login-email">
+    <div class="form-actions">
+      <button class="btn-primary" id="login-submit">Log In</button>
+    </div>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div class="form-overlay" id="dashboard-overlay">
+  <div class="form-box" style="position:relative; max-width:460px;">
+    <button class="form-close" data-close="dashboard-overlay">×</button>
+    <h2>My Dashboard</h2>
+    <p class="form-note">Your own space — see messages sent to you, and manage your public profile.</p>
+    <div id="dash-profile" style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px;margin-bottom:18px;"></div>
+    <button class="btn-secondary" id="dash-edit-profile" style="width:100%;margin-bottom:22px;">Edit Profile</button>
+    <label style="margin-top:0;">Messages to You</label>
+    <div class="msg-list" id="dash-messages"></div>
+  </div>
+</div>
+
+<!-- Profile -->
+<div class="form-overlay" id="profile-overlay">
+  <div class="form-box" style="position:relative;">
+    <button class="form-close" data-close="profile-overlay">×</button>
+    <h2>My Profile</h2>
+    <p class="form-note">Only your <strong>name and photo</strong> are meant to be public in the member directory. Everything else here is stored for this prototype only — please don't enter real sensitive details until this is connected to a real, secured backend.</p>
+    <label>Photo</label>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div id="prof-photo-preview" style="width:56px;height:56px;border-radius:50%;background:var(--cream-dim);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;color:rgba(0,0,0,.4);font-size:12px;">No photo</div>
+      <input type="file" accept="image/*" id="prof-photo-file" style="border:none;padding:0;">
+    </div>
+    <p class="form-note" style="margin-top:6px;">Upload a photo from your device — please keep it under a couple MB.</p>
+    <label>First name</label><input type="text" id="prof-first">
+    <label>Last name</label><input type="text" id="prof-last">
+    <label>Address</label><input type="text" id="prof-address" placeholder="Private — demo only">
+    <label>Email</label><input type="email" id="prof-email" placeholder="Private — demo only">
+    <label>Social media</label><input type="text" id="prof-social" placeholder="Private — demo only">
+    <div class="form-actions">
+      <button class="btn-secondary" data-close="profile-overlay">Cancel</button>
+      <button class="btn-primary" id="profile-submit">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Host an event -->
+<div class="form-overlay" id="host-overlay">
+  <div class="form-box" style="position:relative;">
+    <button class="form-close" data-close="host-overlay">×</button>
+    <h2>Host an Event</h2>
+    <p class="form-note">Submit an event for your area. This demo saves submissions for everyone previewing this app to see — in a real version these would route to an admin for approval before appearing on the map.</p>
+    <label>Event title</label><input type="text" id="host-title">
+    <label>Date</label><input type="text" id="host-date" placeholder="e.g. Aug 10">
+    <label>Location</label><input type="text" id="host-location" placeholder="City, State/Country">
+    <label>Description</label><textarea id="host-desc"></textarea>
+    <label>Your name</label><input type="text" id="host-name">
+    <label>Your email</label><input type="email" id="host-email">
+    <label>Your phone number</label><input type="tel" id="host-phone">
+    <div class="form-actions">
+      <button class="btn-primary" id="host-submit">Submit</button>
+    </div>
+    <div class="host-list"><h4>Recently submitted</h4><div id="host-items"></div></div>
+  </div>
+</div>
+
+<!-- Messages -->
+<div class="form-overlay" id="messages-overlay">
+  <div class="form-box" style="position:relative;">
+    <button class="form-close" data-close="messages-overlay">×</button>
+    <h2>Member Messages</h2>
+    <p class="form-note">Posts with no recipient show up here for everyone. Add someone's email to send it privately to their Dashboard instead.</p>
+    <div class="msg-list" id="msg-list"></div>
+    <label style="margin-top:10px;">Send to (optional — leave blank for everyone)</label>
+    <input type="email" id="msg-to" placeholder="someone@email.com">
+    <label>Message</label>
+    <textarea id="msg-input" placeholder="Write something to the Online Campus family…"></textarea>
+    <div class="form-actions">
+      <button class="btn-primary" id="msg-submit">Post</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+/* =========================================================================
+   COUNTRY_DATA — this is the part you edit with your real roster.
+
+   Each country is keyed by its 2-letter code. Every country has a
+   "members" list and "events" list. The United States ("US") is special:
+   instead of top-level members, it has a "states" object, keyed by
+   2-letter state code, each with its own members + events — that's what
+   powers the state-by-state drill-down.
+
+   member: { name, role, photo }  (photo optional — initials show if blank)
+   event:  { title, date, location, description }
+   ========================================================================= */
+/* PAST_SERMONS — shown as clickable thumbnails in the Live Church tab.
+   id = the part of the YouTube URL after "watch?v=" or after "youtu.be/" */
+const PAST_SERMONS = [
+  { id: "eKeIe2mgKOY", title: "Conversations With God" },
+  { id: "6adiOq9dhoI", title: "Power To Run The Race" },
+  { id: "AP-jq2U9PFw", title: "No More Mister Nice Guy" },
+  { id: "ykGLMo-pRVo", title: "When You Feel Abandoned" }
+];
+
+const COUNTRY_DATA = {
+  US: {
+    name: "United States",
+    states: {
+      CA: {
+        members: [
+          { name: "Jordan Blake", role: "Online Campus · Los Angeles", photo: "" },
+          { name: "Maya Chen", role: "Online Campus · San Diego", photo: "" }
+        ],
+        events: [
+          { title: "Online Campus Watch Party", date: "Jul 12", location: "Los Angeles, CA", description: "Gather with other Online Campus members to watch service together and grab lunch after." }
+        ]
+      },
+      FL: {
+        members: [{ name: "Priya Natarajan", role: "Online Campus · Orlando", photo: "" }],
+        events: []
+      },
+      GA: {
+        members: [
+          { name: "Marcus Reed", role: "Online Campus · Atlanta", photo: "" },
+          { name: "Alexis Turner", role: "Online Campus · Savannah", photo: "" }
+        ],
+        events: [
+          { title: "Connect Group Kickoff", date: "Jul 20", location: "Atlanta, GA", description: "A first meetup for Online Campus members in the Atlanta area to start a Connect Group together." }
+        ]
+      },
+      IL: { members: [{ name: "Devon Michaels", role: "Online Campus · Chicago", photo: "" }], events: [] },
+      NY: {
+        members: [
+          { name: "Grace Kim", role: "Online Campus · Brooklyn", photo: "" },
+          { name: "Samuel Ortiz", role: "Online Campus · Buffalo", photo: "" }
+        ],
+        events: [
+          { title: "Online Campus Meetup", date: "Aug 3", location: "Brooklyn, NY", description: "Coffee &amp; conversation for anyone who calls Shoreline Online their home campus." }
+        ]
+      },
+      OK: { members: [{ name: "Hannah Price", role: "Online Campus · Tulsa", photo: "" }], events: [] },
+      TN: {
+        members: [{ name: "Isaiah Coleman", role: "Online Campus · Nashville", photo: "" }],
+        events: [{ title: "Nashville Watch Party", date: "Jul 27", location: "Nashville, TN", description: "Join fellow Online Campus members for service and fellowship." }]
+      },
+      WA: { members: [{ name: "Olivia Bennett", role: "Online Campus · Seattle", photo: "" }], events: [] }
+    }
+  },
+  GT: {
+    name: "Guatemala",
+    members: [
+      { name: "Sofía Ramírez", role: "Online Campus · Antigua", photo: "" },
+      { name: "Diego Morales", role: "Online Campus · Guatemala City", photo: "" }
+    ],
+    events: [
+      { title: "Guatemala City Watch Party", date: "Jul 19", location: "Guatemala City", description: "Watch service together and connect with the local Online Campus family." }
+    ]
+  },
+  MX: {
+    name: "Mexico",
+    members: [{ name: "Camila Torres", role: "Online Campus · Monterrey", photo: "" }],
+    events: []
+  },
+  CA: {
+    name: "Canada",
+    members: [{ name: "Liam Fraser", role: "Online Campus · Toronto", photo: "" }],
+    events: []
+  },
+  BR: {
+    name: "Brazil",
+    members: [{ name: "Beatriz Souza", role: "Online Campus · São Paulo", photo: "" }],
+    events: []
+  }
+};
+
+// ISO-3166-1 numeric id -> [alpha-2, country name], limited to the Americas.
+const AMERICAS_ISO = {
+  "032":["AR","Argentina"],"044":["BS","Bahamas"],"052":["BB","Barbados"],"068":["BO","Bolivia"],
+  "076":["BR","Brazil"],"084":["BZ","Belize"],"124":["CA","Canada"],"152":["CL","Chile"],
+  "170":["CO","Colombia"],"188":["CR","Costa Rica"],"192":["CU","Cuba"],"212":["DM","Dominica"],
+  "214":["DO","Dominican Republic"],"218":["EC","Ecuador"],"222":["SV","El Salvador"],
+  "308":["GD","Grenada"],"320":["GT","Guatemala"],"328":["GY","Guyana"],"332":["HT","Haiti"],
+  "340":["HN","Honduras"],"388":["JM","Jamaica"],"484":["MX","Mexico"],"558":["NI","Nicaragua"],
+  "591":["PA","Panama"],"600":["PY","Paraguay"],"604":["PE","Peru"],"630":["PR","Puerto Rico"],
+  "659":["KN","Saint Kitts and Nevis"],"662":["LC","Saint Lucia"],"670":["VC","Saint Vincent and the Grenadines"],
+  "740":["SR","Suriname"],"780":["TT","Trinidad and Tobago"],"840":["US","United States"],
+  "858":["UY","Uruguay"],"862":["VE","Venezuela"]
+};
+
+// FIPS numeric id -> [abbr, state name] — used only for the U.S. drill-down.
+const FIPS = {"01":["AL","Alabama"],"02":["AK","Alaska"],"04":["AZ","Arizona"],"05":["AR","Arkansas"],"06":["CA","California"],"08":["CO","Colorado"],"09":["CT","Connecticut"],"10":["DE","Delaware"],"11":["DC","District of Columbia"],"12":["FL","Florida"],"13":["GA","Georgia"],"15":["HI","Hawaii"],"16":["ID","Idaho"],"17":["IL","Illinois"],"18":["IN","Indiana"],"19":["IA","Iowa"],"20":["KS","Kansas"],"21":["KY","Kentucky"],"22":["LA","Louisiana"],"23":["ME","Maine"],"24":["MD","Maryland"],"25":["MA","Massachusetts"],"26":["MI","Michigan"],"27":["MN","Minnesota"],"28":["MS","Mississippi"],"29":["MO","Missouri"],"30":["MT","Montana"],"31":["NE","Nebraska"],"32":["NV","Nevada"],"33":["NH","New Hampshire"],"34":["NJ","New Jersey"],"35":["NM","New Mexico"],"36":["NY","New York"],"37":["NC","North Carolina"],"38":["ND","North Dakota"],"39":["OH","Ohio"],"40":["OK","Oklahoma"],"41":["OR","Oregon"],"42":["PA","Pennsylvania"],"44":["RI","Rhode Island"],"45":["SC","South Carolina"],"46":["SD","South Dakota"],"47":["TN","Tennessee"],"48":["TX","Texas"],"49":["UT","Utah"],"50":["VT","Vermont"],"51":["VA","Virginia"],"53":["WA","Washington"],"54":["WV","West Virginia"],"55":["WI","Wisconsin"],"56":["WY","Wyoming"]};
+
+/* ---------------- Tab switching ---------------- */
+function renderPastSermons(){
+  const grid = document.getElementById("past-sermons-grid");
+  if(!grid) return;
+  grid.innerHTML = PAST_SERMONS.map(v => `
+    <a class="sermon-card" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">
+      <div class="sermon-thumb">
+        <img src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" loading="lazy">
+        <div class="sermon-play">
+          <svg viewBox="0 0 68 48"><path d="M66.5 7.7c-.8-2.9-2.5-5.2-5.4-6C55.8.2 34 0 34 0S12.2.2 6.9 1.7c-2.9.8-4.6 3.1-5.4 6C0 13 0 24 0 24s0 11 1.5 16.3c.8 2.9 2.5 5.1 5.4 5.9C12.2 47.7 34 48 34 48s21.8-.3 27.1-1.8c2.9-.8 4.6-3 5.4-5.9C68 35 68 24 68 24s0-11-1.5-16.3z" fill="#fff" fill-opacity=".85"/><path d="M27 34.5V13.5L45 24z" fill="var(--black)"/></svg>
+        </div>
+      </div>
+      <p class="sermon-title">${v.title}</p>
+    </a>`).join("");
+}
+renderPastSermons();
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    if(btn.dataset.tab === "comingup") renderComingUp();
+  });
+});
+
+/* ---------------- Shared helpers ---------------- */
+function initials(name){ return name.split(" ").map(p=>p[0]).slice(0,2).join("").toUpperCase(); }
+function avatarHTML(person){
+  if(person.photo){
+    return `<img src="${person.photo}" alt="${person.name}" onerror="this.parentElement.innerHTML='${initials(person.name)}'">`;
+  }
+  return initials(person.name);
+}
+function countryHasPeople(alpha2){
+  const c = COUNTRY_DATA[alpha2];
+  if(!c) return false;
+  if(c.states) return Object.values(c.states).some(s => s.members.length);
+  return (c.members||[]).length > 0;
+}
+
+/* ---------------- Panel rendering (shared by US states + countries) ---------------- */
+let activeTab = "members";
+let currentPanelData = null; // { label, members, events }
+
+function showPanel(label, dataObj){
+  currentPanelData = { label, members: dataObj.members||[], events: dataObj.events||[] };
+  activeTab = "members";
+  renderPanel();
+}
+
+function renderPanel(){
+  const panel = document.getElementById("panel");
+  const d = currentPanelData;
+  panel.innerHTML = `
+    <div class="panel-header">
+      <p class="state-name">${d.label}</p>
+      <div class="state-sub">${d.members.length} member${d.members.length!==1?"s":""} · ${d.events.length} upcoming event${d.events.length!==1?"s":""}</div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn ${activeTab==='members'?'active':''}" id="tab-members">Members</button>
+      <button class="tab-btn ${activeTab==='events'?'active':''}" id="tab-events">Coming Up</button>
+    </div>
+    <div class="tab-content" id="tab-content"></div>
+  `;
+  document.getElementById("tab-members").onclick = () => { activeTab="members"; renderPanel(); };
+  document.getElementById("tab-events").onclick = () => { activeTab="events"; renderPanel(); };
+
+  const content = document.getElementById("tab-content");
+  if(activeTab === "members"){
+    if(d.members.length === 0){
+      content.innerHTML = `<div class="empty-note">No members added yet for ${d.label}.</div>`;
+      return;
+    }
+    content.innerHTML = `<div class="member-grid">${d.members.map((m,i) => `
+      <button class="member-card" data-idx="${i}">
+        <span class="avatar">${avatarHTML(m)}</span>
+        <span><div class="member-name">${m.name}</div><div class="member-role">${m.role||""}</div></span>
+      </button>`).join("")}</div>`;
+    content.querySelectorAll(".member-card").forEach(card => {
+      card.addEventListener("click", () => openLightbox(d.members[+card.dataset.idx], d.label));
+    });
+  } else {
+    if(d.events.length === 0){
+      content.innerHTML = `<div class="empty-note">Nothing on the calendar yet for ${d.label}.</div>`;
+      return;
+    }
+    content.innerHTML = d.events.map(e => `
+      <div class="event-card">
+        <div class="event-date">${e.date}</div>
+        <p class="event-title">${e.title}</p>
+        <div class="event-loc">${e.location}</div>
+        <p class="event-desc">${e.description||""}</p>
+        <button class="join-btn" data-eid="${eventId(e)}">Join</button>
+      </div>`).join("");
+    wireJoinButtons(content);
+  }
+}
+
+function openLightbox(person, label){
+  document.getElementById("lb-avatar").innerHTML = avatarHTML(person);
+  document.getElementById("lb-name").textContent = person.name;
+  document.getElementById("lb-role").textContent = person.role || "";
+  document.getElementById("lb-state").textContent = label;
+  document.getElementById("overlay").classList.add("show");
+}
+document.getElementById("lb-close").onclick = () => document.getElementById("overlay").classList.remove("show");
+document.getElementById("overlay").addEventListener("click", (e) => { if(e.target.id === "overlay") e.currentTarget.classList.remove("show"); });
+
+/* ---------------- Americas map ---------------- */
+const svg = d3.select("#americas-map");
+const zoomG = svg.append("g").attr("id", "zoom-g");
+const tooltip = document.getElementById("tooltip");
+const backBtn = document.getElementById("back-btn");
+const mapTitle = document.getElementById("map-title");
+const mapHint = document.getElementById("map-hint");
+const countrySelect = document.getElementById("country-select");
+let mapMode = "americas"; // "americas" | "country" | "us-states"
+let americasPath = null;
+let usStatesRendered = false;
+
+function resetPanelEmpty(){
+  document.getElementById("panel").innerHTML = `
+    <div class="panel-empty" id="panel-empty">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 12 2a7 7 0 0 1 7 7.5C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg>
+      <h3>Select a country</h3>
+      <p>Tap any highlighted country (or use the dropdown) to meet the Online Campus members there and see upcoming events near you.</p>
+    </div>`;
+}
+
+fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
+  .then(r => r.json())
+  .then(topology => {
+    const all = topojson.feature(topology, topology.objects.countries).features;
+    const americas = all.filter(f => AMERICAS_ISO[String(f.id)]);
+    americasPath = d3.geoPath().projection(d3.geoMercator().fitSize([620, 740], {type:"FeatureCollection", features: americas}));
+
+    zoomG.selectAll("path")
+      .data(americas)
+      .join("path")
+      .attr("d", americasPath)
+      .attr("class", f => {
+        const info = AMERICAS_ISO[String(f.id)];
+        const abbr = info[0];
+        return "region" + (countryHasPeople(abbr) ? " has-people" : "");
+      })
+      .attr("data-alpha2", f => AMERICAS_ISO[String(f.id)][0])
+      .on("mousemove", (event, f) => {
+        const [abbr, name] = AMERICAS_ISO[String(f.id)];
+        const has = countryHasPeople(abbr);
+        tooltip.textContent = name + (has ? " · has members" : "");
+        tooltip.style.left = event.clientX + "px";
+        tooltip.style.top = event.clientY + "px";
+        tooltip.classList.add("show");
+      })
+      .on("mouseleave", () => tooltip.classList.remove("show"))
+      .on("click", (event, f) => {
+        const [abbr] = AMERICAS_ISO[String(f.id)];
+        selectCountry(abbr, f);
+      });
+
+    // populate dropdown
+    const opts = americas
+      .map(f => AMERICAS_ISO[String(f.id)])
+      .sort((a,b) => a[1].localeCompare(b[1]));
+    opts.forEach(([abbr, name]) => {
+      const o = document.createElement("option");
+      o.value = abbr; o.textContent = name + (countryHasPeople(abbr) ? "" : " (no members yet)");
+      countrySelect.appendChild(o);
+    });
+  })
+  .catch(() => {
+    document.getElementById("map-wrap").innerHTML =
+      '<p style="text-align:center;color:rgba(0,0,0,.45);font-size:13px;padding:40px 10px;">Map data couldn\'t load — check your internet connection and refresh.</p>';
+  });
+
+countrySelect.addEventListener("change", () => {
+  const abbr = countrySelect.value;
+  if(!abbr) return;
+  if(mapMode === "us-states") exitUSStates();
+  const feature = zoomG.selectAll("path").data().find(f => AMERICAS_ISO[String(f.id)][0] === abbr);
+  selectCountry(abbr, feature);
+});
+
+function selectCountry(abbr, feature){
+  if(abbr === "US"){
+    enterUSStates();
+    return;
+  }
+  mapMode = "country";
+  const name = AMERICAS_ISO[Object.keys(AMERICAS_ISO).find(k => AMERICAS_ISO[k][0]===abbr)][1];
+  mapTitle.textContent = name;
+  mapHint.textContent = `Showing ${name} · use "Back to full map" to zoom back out`;
+  backBtn.classList.add("show");
+  countrySelect.value = abbr;
+
+  zoomG.selectAll("path.region").classed("selected", d => d && AMERICAS_ISO[String(d.id)] && AMERICAS_ISO[String(d.id)][0] === abbr);
+
+  if(feature){
+    const [[x0,y0],[x1,y1]] = americasPath.bounds(feature);
+    const w = 620, h = 740;
+    const dx = x1-x0, dy = y1-y0, cx = (x0+x1)/2, cy = (y0+y1)/2;
+    const scale = Math.max(1, Math.min(6, 0.85 / Math.max(dx/w, dy/h)));
+    const tx = w/2 - scale*cx, ty = h/2 - scale*cy;
+    zoomG.attr("transform", `translate(${tx},${ty}) scale(${scale})`);
+  }
+
+  showPanel(name, COUNTRY_DATA[abbr] || {members:[],events:[]});
+}
+
+backBtn.addEventListener("click", () => {
+  if(mapMode === "us-states"){ exitUSStates(); return; }
+  mapMode = "americas";
+  mapTitle.innerHTML = "North &amp; South America";
+  mapHint.textContent = "Tap a highlighted country to see who's there — the U.S. opens into individual states";
+  backBtn.classList.remove("show");
+  countrySelect.value = "";
+  zoomG.attr("transform", null);
+  zoomG.selectAll("path.region").classed("selected", false);
+  resetPanelEmpty();
+});
+
+/* ---------------- U.S. state drill-down ---------------- */
+function enterUSStates(){
+  mapMode = "us-states";
+  mapTitle.textContent = "United States";
+  mapHint.textContent = "Tap a highlighted state to see who's there";
+  backBtn.classList.add("show");
+  countrySelect.value = "US";
+  resetPanelEmpty();
+
+  if(usStatesRendered){
+    svg.select("#zoom-g").style("display","none");
+    svg.select("#us-g").style("display","block");
+    return;
+  }
+
+  const usG = svg.append("g").attr("id","us-g");
+  zoomG.style("display","none");
+
+  fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/states-albers-10m.json")
+    .then(r => r.json())
+    .then(topology => {
+      const geojson = topojson.feature(topology, topology.objects.states);
+      const path = d3.geoPath();
+      // states-albers is pre-projected to a 975x610 viewport; scale it into our 620x740 box
+      const scale = Math.min(620/975, 740/610) * 0.95;
+      const tx = (620 - 975*scale)/2, ty = (740 - 610*scale)/2;
+      usG.attr("transform", `translate(${tx},${ty}) scale(${scale})`);
+
+      usG.selectAll("path")
+        .data(geojson.features)
+        .join("path")
+        .attr("d", path)
+        .attr("class", d => {
+          const info = FIPS[String(d.id).padStart(2,"0")];
+          const abbr = info ? info[0] : null;
+          const has = abbr && COUNTRY_DATA.US.states[abbr] && COUNTRY_DATA.US.states[abbr].members.length;
+          return "region" + (has ? " has-people" : "");
+        })
+        .attr("data-abbr", d => { const info = FIPS[String(d.id).padStart(2,"0")]; return info ? info[0] : ""; })
+        .on("mousemove", (event, d) => {
+          const info = FIPS[String(d.id).padStart(2,"0")];
+          if(!info) return;
+          const [abbr, name] = info;
+          const s = COUNTRY_DATA.US.states[abbr];
+          const count = s ? s.members.length : 0;
+          tooltip.textContent = count ? `${name} · ${count} member${count>1?"s":""}` : name;
+          tooltip.style.left = event.clientX + "px";
+          tooltip.style.top = event.clientY + "px";
+          tooltip.classList.add("show");
+        })
+        .on("mouseleave", () => tooltip.classList.remove("show"))
+        .on("click", (event, d) => {
+          const info = FIPS[String(d.id).padStart(2,"0")];
+          if(!info) return;
+          const [abbr, name] = info;
+          const s = COUNTRY_DATA.US.states[abbr] || {members:[],events:[]};
+          usG.selectAll(".region").classed("selected", false);
+          d3.select(`#us-g .region[data-abbr="${abbr}"]`).classed("selected", true);
+          showPanel(name, s);
+        });
+
+      usStatesRendered = true;
+    });
+}
+
+function exitUSStates(){
+  mapMode = "americas";
+  mapTitle.innerHTML = "North &amp; South America";
+  mapHint.textContent = "Tap a highlighted country to see who's there — the U.S. opens into individual states";
+  backBtn.classList.remove("show");
+  countrySelect.value = "";
+  svg.select("#us-g").style("display","none");
+  zoomG.style("display","block").attr("transform", null);
+  zoomG.selectAll("path.region").classed("selected", false);
+  resetPanelEmpty();
+}
+
+/* ---------------- Coming Up tab ---------------- */
+function renderComingUp(){
+  const wrap = document.getElementById("cu-wrap");
+  let html = "";
+  let any = false;
+
+  Object.keys(COUNTRY_DATA).sort().forEach(abbr => {
+    const c = COUNTRY_DATA[abbr];
+    if(abbr === "US" && c.states){
+      Object.keys(c.states).forEach(stAbbr => {
+        const s = c.states[stAbbr];
+        if(s.events && s.events.length){
+          any = true;
+          const info = Object.values(FIPS).find(v => v[0]===stAbbr);
+          const label = "United States · " + (info ? info[1] : stAbbr);
+          html += cuGroup(label, s.events);
+        }
+      });
+    } else if(c.events && c.events.length){
+      any = true;
+      html += cuGroup(c.name, c.events);
+    }
+  });
+
+  wrap.innerHTML = any ? html : `<div class="empty-note" style="padding:60px 0;">Nothing on the calendar yet. Add events inside COUNTRY_DATA to see them here.</div>`;
+  wireJoinButtons(wrap);
+}
+function cuGroup(label, events){
+  return `<div class="cu-group"><h3>${label}</h3><div class="cu-grid">${events.map(e => `
+    <div class="event-card">
+      <div class="event-date">${e.date}</div>
+      <p class="event-title">${e.title}</p>
+      <div class="event-loc">${e.location}</div>
+      <p class="event-desc">${e.description||""}</p>
+      <button class="join-btn" data-eid="${eventId(e)}">Join</button>
+    </div>`).join("")}</div></div>`;
+}
+
+/* ---------------- RSVP / Join buttons (personal, per-browser demo storage) ---------------- */
+function eventId(e){
+  return (e.title+"|"+e.date+"|"+e.location).replace(/[^a-zA-Z0-9]/g,"_").slice(0,150);
+}
+async function wireJoinButtons(container){
+  const buttons = container.querySelectorAll(".join-btn");
+  for(const btn of buttons){
+    const id = btn.dataset.eid;
+    try{
+      const r = await window.storage.get("rsvp:"+id);
+      if(r && r.value === "yes"){ btn.textContent = "Joined ✓"; btn.classList.add("joined"); }
+    }catch(err){ /* not joined yet */ }
+    btn.addEventListener("click", async () => {
+      const joined = btn.classList.contains("joined");
+      btn.textContent = joined ? "Join" : "Joined ✓";
+      btn.classList.toggle("joined", !joined);
+      try{ await window.storage.set("rsvp:"+id, joined ? "no" : "yes", false); }catch(err){ /* storage unavailable */ }
+    });
+  }
+}
+/* ---------------- Auth / Profile / Host / Messages (demo prototype) ----------------
+   Uses the artifact's built-in storage (window.storage) so this behaves like a real
+   app while you're previewing it here. IMPORTANT: window.storage only works inside
+   the Claude/claude.ai preview — if you download this file and host it on your own
+   website, none of this login/profile/messages/host-event functionality will work
+   until it's rebuilt on a real server with a real database and authentication. Treat
+   everything in this section as a clickable prototype of the *interface*, not a
+   finished, secure feature. ------------------------------------------------------- */
+
+let currentUser = null;
+
+function openForm(id){ document.getElementById(id).classList.add("show"); }
+function closeForm(id){ document.getElementById(id).classList.remove("show"); }
+document.querySelectorAll("[data-close]").forEach(btn => {
+  btn.addEventListener("click", () => closeForm(btn.dataset.close));
+});
+document.querySelectorAll(".form-overlay").forEach(ov => {
+  ov.addEventListener("click", e => { if(e.target === ov) ov.classList.remove("show"); });
+});
+
+document.getElementById("login-btn").addEventListener("click", () => openForm("login-overlay"));
+
+document.getElementById("login-submit").addEventListener("click", async () => {
+  const first = document.getElementById("login-first").value.trim();
+  const last = document.getElementById("login-last").value.trim();
+  const email = document.getElementById("login-email").value.trim();
+  if(!first || !email){ alert("Please enter at least a first name and email."); return; }
+  currentUser = { first, last, email };
+  try{ await window.storage.set("currentUser", JSON.stringify(currentUser), false); }catch(err){}
+  closeForm("login-overlay");
+  renderAuthUI();
+});
+
+function renderAuthUI(){
+  const wrap = document.getElementById("nav-auth");
+  if(!currentUser){
+    wrap.innerHTML = `<button class="auth-btn" id="login-btn">Log In</button>`;
+    document.getElementById("login-btn").addEventListener("click", () => openForm("login-overlay"));
+    return;
+  }
+  wrap.innerHTML = `
+    <div class="user-menu-wrap">
+      <button class="user-chip" id="user-chip"><span class="mini-avatar">${initials(currentUser.first+" "+(currentUser.last||""))}</span>${currentUser.first}</button>
+      <div class="user-dropdown" id="user-dropdown">
+        <button id="menu-profile">Dashboard</button>
+        <button id="menu-host">Host an Event</button>
+        <button id="menu-messages">Messages</button>
+        <button id="menu-logout">Log Out</button>
+      </div>
+    </div>`;
+  document.getElementById("user-chip").addEventListener("click", () => {
+    document.getElementById("user-dropdown").classList.toggle("show");
+  });
+  document.getElementById("menu-profile").addEventListener("click", () => { closeDropdown(); openDashboard(); });
+  document.getElementById("menu-host").addEventListener("click", () => { closeDropdown(); openHostForm(); });
+  document.getElementById("menu-messages").addEventListener("click", () => { closeDropdown(); openMessagesForm(); });
+  document.getElementById("menu-logout").addEventListener("click", () => {
+    closeDropdown(); currentUser = null; renderAuthUI();
+  });
+}
+function closeDropdown(){ const d = document.getElementById("user-dropdown"); if(d) d.classList.remove("show"); }
+
+let pendingProfilePhoto = "";
+
+function setPhotoPreview(dataURL){
+  const el = document.getElementById("prof-photo-preview");
+  el.innerHTML = dataURL ? `<img src="${dataURL}" style="width:100%;height:100%;object-fit:cover;">` : "No photo";
+}
+document.getElementById("prof-photo-file").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { pendingProfilePhoto = reader.result; setPhotoPreview(pendingProfilePhoto); };
+  reader.readAsDataURL(file);
+});
+
+async function openProfileForm(){
+  document.getElementById("prof-first").value = currentUser.first || "";
+  document.getElementById("prof-last").value = currentUser.last || "";
+  document.getElementById("prof-email").value = currentUser.email || "";
+  document.getElementById("prof-address").value = "";
+  document.getElementById("prof-social").value = "";
+  document.getElementById("prof-photo-file").value = "";
+  pendingProfilePhoto = "";
+  setPhotoPreview("");
+  try{
+    const r = await window.storage.get("profile");
+    if(r){
+      const p = JSON.parse(r.value);
+      pendingProfilePhoto = p.photo || "";
+      setPhotoPreview(pendingProfilePhoto);
+      document.getElementById("prof-first").value = p.first || currentUser.first || "";
+      document.getElementById("prof-last").value = p.last || currentUser.last || "";
+      document.getElementById("prof-address").value = p.address || "";
+      document.getElementById("prof-email").value = p.email || currentUser.email || "";
+      document.getElementById("prof-social").value = p.social || "";
+    }
+  }catch(err){}
+  openForm("profile-overlay");
+}
+document.getElementById("profile-submit").addEventListener("click", async () => {
+  const profile = {
+    photo: pendingProfilePhoto,
+    first: document.getElementById("prof-first").value.trim(),
+    last: document.getElementById("prof-last").value.trim(),
+    address: document.getElementById("prof-address").value.trim(),
+    email: document.getElementById("prof-email").value.trim(),
+    social: document.getElementById("prof-social").value.trim()
+  };
+  try{ await window.storage.set("profile", JSON.stringify(profile), false); }catch(err){
+    alert("Sorry — that photo may be too large to save. Try a smaller image.");
+    return;
+  }
+  // Public directory only ever gets name + photo, stored separately from private fields.
+  try{
+    await window.storage.set("directory:"+profile.email, JSON.stringify({name: (profile.first+" "+profile.last).trim(), photo: profile.photo}), true);
+  }catch(err){}
+  closeForm("profile-overlay");
+  if(document.getElementById("dashboard-overlay").classList.contains("show")) openDashboard();
+});
+
+/* ---------------- Dashboard ---------------- */
+async function openDashboard(){
+  const el = document.getElementById("dash-profile");
+  let p = { first: currentUser.first, last: currentUser.last, photo: "" };
+  try{ const r = await window.storage.get("profile"); if(r) p = JSON.parse(r.value); }catch(err){}
+  const name = ((p.first||currentUser.first)+" "+(p.last||currentUser.last||"")).trim();
+  el.innerHTML = `
+    <span class="mini-avatar" style="width:52px;height:52px;font-size:18px;background:var(--black);color:var(--white);">${p.photo ? `<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover;">` : initials(name)}</span>
+    <div><div style="font-weight:700;font-size:15px;">${name}</div><div style="font-size:12px;color:rgba(0,0,0,.5);">${currentUser.email}</div></div>`;
+  document.getElementById("dash-edit-profile").onclick = openProfileForm;
+  await renderDashboardMessages();
+  openForm("dashboard-overlay");
+}
+async function renderDashboardMessages(){
+  const el = document.getElementById("dash-messages");
+  el.innerHTML = "Loading…";
+  let list = [];
+  try{ const r = await window.storage.get("messages"); if(r) list = JSON.parse(r.value); }catch(err){}
+  const mine = list.filter(m => m.to && currentUser && m.to === currentUser.email.toLowerCase());
+  el.innerHTML = mine.length ? mine.map(m => `
+    <div class="msg-item"><span class="msg-name">${m.name}</span><span class="msg-time">${m.time}</span><div class="msg-body">${m.body}</div></div>
+  `).join("") : `<div class="empty-note">No personal messages yet.</div>`;
+}
+
+function openHostForm(){
+  document.getElementById("host-title").value = "";
+  document.getElementById("host-date").value = "";
+  document.getElementById("host-location").value = "";
+  document.getElementById("host-desc").value = "";
+  document.getElementById("host-name").value = currentUser ? (currentUser.first+" "+(currentUser.last||"")).trim() : "";
+  document.getElementById("host-email").value = currentUser ? currentUser.email : "";
+  document.getElementById("host-phone").value = "";
+  renderHostList();
+  openForm("host-overlay");
+}
+document.getElementById("host-submit").addEventListener("click", async () => {
+  const entry = {
+    title: document.getElementById("host-title").value.trim(),
+    date: document.getElementById("host-date").value.trim(),
+    location: document.getElementById("host-location").value.trim(),
+    description: document.getElementById("host-desc").value.trim(),
+    host: document.getElementById("host-name").value.trim() || "Someone",
+    hostEmail: document.getElementById("host-email").value.trim(),
+    hostPhone: document.getElementById("host-phone").value.trim()
+  };
+  if(!entry.title || !entry.host || !entry.hostEmail || !entry.hostPhone){
+    alert("Please fill in the event title, your name, email, and phone number.");
+    return;
+  }
+  let list = [];
+  try{ const r = await window.storage.get("hosted-events"); if(r) list = JSON.parse(r.value); }catch(err){}
+  list.unshift(entry);
+  try{ await window.storage.set("hosted-events", JSON.stringify(list.slice(0,25)), true); }catch(err){}
+  openHostForm();
+});
+async function renderHostList(){
+  const el = document.getElementById("host-items");
+  el.innerHTML = "Loading…";
+  let list = [];
+  try{ const r = await window.storage.get("hosted-events"); if(r) list = JSON.parse(r.value); }catch(err){}
+  el.innerHTML = list.length ? list.map(e => `
+    <div class="event-card">
+      <div class="event-date">${e.date||""}</div>
+      <p class="event-title">${e.title}</p>
+      <div class="event-loc">${e.location||""} · submitted by ${e.host}</div>
+      <p class="event-desc">${e.description||""}</p>
+    </div>`).join("") : `<div class="empty-note">Nothing submitted yet.</div>`;
+}
+
+function openMessagesForm(){ renderMessages(); openForm("messages-overlay"); }
+async function renderMessages(){
+  const el = document.getElementById("msg-list");
+  el.innerHTML = "Loading…";
+  let list = [];
+  try{ const r = await window.storage.get("messages"); if(r) list = JSON.parse(r.value); }catch(err){}
+  const publicList = list.filter(m => !m.to);
+  el.innerHTML = publicList.length ? publicList.map(m => `
+    <div class="msg-item"><span class="msg-name">${m.name}</span><span class="msg-time">${m.time}</span><div class="msg-body">${m.body}</div></div>
+  `).join("") : `<div class="empty-note">No messages yet — be the first to say hi.</div>`;
+}
+document.getElementById("msg-submit").addEventListener("click", async () => {
+  const body = document.getElementById("msg-input").value.trim();
+  if(!body) return;
+  const to = document.getElementById("msg-to").value.trim().toLowerCase();
+  const name = currentUser ? (currentUser.first+" "+(currentUser.last||"")).trim() : "Guest";
+  let list = [];
+  try{ const r = await window.storage.get("messages"); if(r) list = JSON.parse(r.value); }catch(err){}
+  list.unshift({ name, body, to, time: new Date().toLocaleDateString() });
+  try{ await window.storage.set("messages", JSON.stringify(list.slice(0,80)), true); }catch(err){}
+  document.getElementById("msg-input").value = "";
+  document.getElementById("msg-to").value = "";
+  renderMessages();
+});
+
+// Restore session if this browser already "logged in" during this preview.
+(async () => {
+  try{
+    const r = await window.storage.get("currentUser");
+    if(r){ currentUser = JSON.parse(r.value); }
+  }catch(err){}
+  renderAuthUI();
+})();
+</script>
+</body>
+</html>
